@@ -1,5 +1,12 @@
-﻿using MySql.Data.MySqlClient;
-using System;
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Diagnostics.PerformanceData;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using konyvtar_classLibrary;
+using MySql.Data.MySqlClient;
 
 namespace konyvtar_console
 {
@@ -9,149 +16,216 @@ namespace konyvtar_console
         {
             Console.Write("Felhasználó: ");
             string username = Console.ReadLine();
-            Console.Write("Jelszó: ");
+            Console.Write("jelszó: ");
             string password = Console.ReadLine();
-
-            string connectionString = "server=localhost;database=konyvtar;uid=" + username + ";pwd = " + password + ";";
-
+            string connectionString = "server=localhost;database=konyvtar;uid=" + username + ";pwd=" + password + ";";
             try
             {
                 MySqlConnection connection = new MySqlConnection(connectionString);
                 connection.Open();
                 connection.Close();
-                Console.WriteLine("A kapcsolat működik");
+                Console.WriteLine("kapcsolat működik");
             }
             catch (MySqlException ex)
             {
-                Console.WriteLine("Hiba a MySQL kapcsolat létrehozásakor: " + ex.Message);
+                Console.WriteLine(ex.Message);
                 Console.ReadKey();
                 return;
             }
-            Console.WriteLine("Kölcsönző személyek adatainak felvitele");
-            Console.WriteLine("---------------------------------------\n");
-            while (true)
+            Console.ReadKey();
+            void KolcsonzokListazasa()
             {
-                Console.Write("Kölcsönző neve (*): ");
-                string kolcsonzoNev = Console.ReadLine();
-                if (kolcsonzoNev == "") break;
-                Console.Write("Kölcsönző telefonszáma: ");
-                string kolcsonzoTelefonSzam = Console.ReadLine();
-                Console.Write("Kölcsönző címe: ");
-                string kolcsonzoCime = Console.ReadLine();
-                Console.Write("Kölcsönző email címe: ");
-                string kolcsonzoEmail = Console.ReadLine();
-                string parancsString = "INSERT INTO " +
-                    "kolcsonzok (kolcsonzoNev, kolcsonzoTelefonSzam, kolcsonzoCime, kolcsonzoEmail) " +
-                    $"VALUES ('{kolcsonzoNev}', '{kolcsonzoTelefonSzam}', '{kolcsonzoCime}', '{kolcsonzoEmail}')";
-                try
+                string parancsSelect = "SELECT * FROM kolcsonzok";
+
+                using (MySqlConnection listaCon = new MySqlConnection(connectionString))
                 {
-                    MySqlConnection beszurasConn = new MySqlConnection(connectionString);
-                    beszurasConn.Open();
-                    MySqlCommand insertKolcsonzo = new MySqlCommand(parancsString, beszurasConn);
-                    insertKolcsonzo.ExecuteNonQuery();
-                    beszurasConn.Close();
-                    Console.WriteLine("Adat bevitel sikeres");
-                }
-                catch (MySqlException ex)
-                {
-                    Console.WriteLine(ex.Message);
+                    listaCon.Open();
+
+                    using (MySqlCommand commandSelect = new MySqlCommand(parancsSelect, listaCon))
+                    using (MySqlDataReader adatok = commandSelect.ExecuteReader())
+                    {
+                        while (adatok.Read())
+                        {
+                            Console.WriteLine($"{adatok["kolcsonzokID"]}, {adatok["kolcsonzoNev"]}, " +
+                                $"{adatok["kolcsonzoTelefonSzam"]}, {adatok["kolcsonzoCime"]}, {adatok["kolcsonzoEmail"]}");
+                        }
+                    }
                 }
             }
-            Console.ReadKey();
+            bool fut = true;
 
-            //------------------------------------------------
-            // SELECT
-            //------------------------------------------------
-
-            string parancsSelect = "SELECT * FROM kolcsonzok";
-            MySqlConnection listaConn = new MySqlConnection(connectionString);
-            listaConn.Open();
-            MySqlCommand commandSelect = new MySqlCommand(parancsSelect, listaConn);
-            MySqlDataReader adatok = commandSelect.ExecuteReader();
-
-            while (adatok.Read())
+            while (fut)
             {
-                Console.WriteLine("" +
-                    $"{adatok["kolcsonzokID"]}\t" +
-                    $"{adatok["kolcsonzoNev"]}\t" +
-                    $"{adatok["kolcsonzoTelefonSzam"]}\t" +
-                    $"{adatok["kolcsonzoCime"]}\t" +
-                    $"{adatok["kolcsonzoEmail"]}");
+                Console.Clear();
+                Console.WriteLine("=== FŐMENÜ ===");
+                Console.WriteLine("1. Insert");
+                Console.WriteLine("2. Select");
+                Console.WriteLine("3. Update");
+                Console.WriteLine("4. Delete");
+                Console.WriteLine("0. Exit");
+                Console.Write("Válassz egy menüpontot: ");
+                string valasztas = Console.ReadLine();
+                switch (valasztas)
+                {
+                    case "1":
+                        Console.WriteLine("Kölcsönző szeméyek adatainak felvitele. ");
+                        Console.WriteLine("--------------------------------------\n");
+                        while (true)
+                        {
+                            Console.Write("Kölcsönző neve(*): ");
+                            string nev = Console.ReadLine();
+                            if (nev == "") break;
+                            Console.Write("Kölcsönző telefon száma: ");
+                            string telefon = Console.ReadLine();
+                            Console.Write("Kölcsönző címe: ");
+                            string cim = Console.ReadLine();
+                            Console.Write("Kölcsönző email címe: ");
+                            string email = Console.ReadLine();
+                            string parancsString = $"INSERT INTO kolcsonzok (kolcsonzoNev, kolcsonzoTelefonSzam, kolcsonzoCime," +
+                                $" kolcsonzoEmail) VALUES ('{nev}','{telefon}','{cim}','{email}')";
+
+                            try
+                            {
+                                MySqlConnection beszurasCon = new MySqlConnection(connectionString);
+                                beszurasCon.Open();
+                                MySqlCommand insertKolcsonzo = new MySqlCommand(parancsString, beszurasCon);
+                                insertKolcsonzo.ExecuteNonQuery();
+                                beszurasCon.Close();
+                            }
+                            catch (MySqlException ex)
+                            {
+                                Console.WriteLine(ex.Message);
+                            }
+                        }
+                        break;
+                    case "2":
+                        Console.Clear();
+                        KolcsonzokListazasa();
+                        Console.WriteLine("\nNyomj meg egy gombot a főmenübe való visszatéréshez");
+                        Console.ReadKey(true);
+                        break;
+                    case "3":
+                        while (true)
+                        {
+                            Console.Clear();
+                            Console.WriteLine("KÖLCSÖNZŐ MÓDOSÍTÁSA");
+                            KolcsonzokListazasa();
+
+                            Console.Write("\nMelyik ID-s sort szeretnéd megváltoztatni? (0 = kilépés): ");
+                            if (!int.TryParse(Console.ReadLine(), out int modositas))
+                            {
+                                Console.WriteLine("Érvénytelen szám");
+                                Console.ReadKey(true);
+                                continue;
+                            }
+
+                            if (modositas == 0)
+                                break;
+
+                            Console.Write("Kölcsönző neve(*): ");
+                            string nev2 = Console.ReadLine() ?? "";
+
+                            Console.Write("Kölcsönző telefon száma: ");
+                            string telefon2 = Console.ReadLine() ?? "";
+
+                            Console.Write("Kölcsönző címe: ");
+                            string cim2 = Console.ReadLine() ?? "";
+
+                            Console.Write("Kölcsönző email címe: ");
+                            string email2 = Console.ReadLine() ?? "";
+
+                            string parancsUpdate = @"UPDATE kolcsonzok
+                                SET kolcsonzoNev = @nev,
+                                    kolcsonzoTelefonSzam = @telefon,
+                                    kolcsonzoCime = @cim,
+                                    kolcsonzoEmail = @email
+                                WHERE kolcsonzokID = @id";
+
+                            try
+                            {
+                                using (MySqlConnection conUpdate = new MySqlConnection(connectionString))
+                                {
+                                    conUpdate.Open();
+
+                                    using (MySqlCommand cmdUpdate = new MySqlCommand(parancsUpdate, conUpdate))
+                                    {
+                                        cmdUpdate.Parameters.AddWithValue("@nev", nev2);
+                                        cmdUpdate.Parameters.AddWithValue("@telefon", telefon2);
+                                        cmdUpdate.Parameters.AddWithValue("@cim", cim2);
+                                        cmdUpdate.Parameters.AddWithValue("@email", email2);
+                                        cmdUpdate.Parameters.AddWithValue("@id", modositas);
+
+                                        int modositottSorok = cmdUpdate.ExecuteNonQuery();
+                                        Console.WriteLine(modositottSorok > 0
+                                            ? $"Sikeres módosítás ({modositottSorok})"
+                                            : "Nincs ilyen ID-jű kölcsönző");
+                                    }
+                                }
+                            }
+                            catch (MySqlException ex)
+                            {
+                                Console.WriteLine($"Adatbázis hiba: {ex.Message}");
+                            }
+
+                            Console.WriteLine("\nNyomj meg egy gombot a folytatáshoz");
+                            Console.ReadKey(true);
+                        }
+                        break;
+                    case "4":
+                        while (true)
+                        {
+                            Console.Clear();
+                            Console.WriteLine("KÖLCSÖNZŐ TÖRLÉSE");
+                            KolcsonzokListazasa();
+
+                            Console.Write("\nMelyik ID sort szeretnéd törölni? (0 = kilépés): ");
+                            if (!int.TryParse(Console.ReadLine(), out int torlendoId))
+                            {
+                                Console.WriteLine("Érvénytelen szám");
+                                Console.ReadKey(true);
+                                continue;
+                            }
+
+                            if (torlendoId == 0)
+                                break;
+
+                            string parancsDelete = "DELETE FROM kolcsonzok WHERE kolcsonzokID = @id";
+
+                            try
+                            {
+                                using (MySqlConnection conDelete = new MySqlConnection(connectionString))
+                                {
+                                    conDelete.Open();
+                                    using (MySqlCommand cmdDelete = new MySqlCommand(parancsDelete, conDelete))
+                                    {
+                                        cmdDelete.Parameters.AddWithValue("@id", torlendoId);
+                                        int toroltSorok = cmdDelete.ExecuteNonQuery();
+
+                                        Console.WriteLine(toroltSorok > 0
+                                            ? $"Sikeres törlés ({toroltSorok} sor)."
+                                            : "Nem található ilyen ID-jű kölcsönző.");
+                                    }
+                                }
+                            }
+                            catch (MySqlException ex)
+                            {
+                                Console.WriteLine($"Adatbázis hiba: {ex.Message}");
+                            }
+
+                            Console.WriteLine("\nNyomj meg egy gombot a folytatáshoz");
+                            Console.ReadKey(true);
+                        }
+                        break;
+                }
             }
-            listaConn.Close();
-            Console.ReadKey();
-
-            //------------------------------------------------
-            // UPDATE
-            //------------------------------------------------
-
-            while (true)
-            {
-                Console.Write("Melyik sort szeretnéd módosítani? ");
-                int modositando = int.Parse(Console.ReadLine());
-                if (modositando == 0) break;
-                Console.Write("Kölcsönző neve (*): ");
-                string updateNev = Console.ReadLine();
-                Console.Write("Kölcsönző telefonszáma: ");
-                string updateTelefonSzam = Console.ReadLine();
-                Console.Write("Kölcsönző címe: ");
-                string updateCime = Console.ReadLine();
-                Console.Write("Kölcsönző email címe: ");
-                string updateEmail = Console.ReadLine();
-
-                string parancsUpdate = "UPDATE kolcsonzok " +
-                $"SET kolcsonzoNev='{updateNev}', " +
-                $"kolcsonzoTelefonSzam='{updateTelefonSzam}', " +
-                $"kolcsonzoCime='{updateCime}', " +
-                $"kolcsonzoEmail='{updateEmail}' " +
-                $"WHERE kolcsonzokID={modositando}";
-
-                try
-                {
-                    MySqlConnection connUpdate = new MySqlConnection(connectionString);
-                    connUpdate.Open();
-                    MySqlCommand cmdUpdate = new MySqlCommand(parancsUpdate, connUpdate);
-                    int siker = cmdUpdate.ExecuteNonQuery();
-                    Console.WriteLine($"Státusz: {siker}");
-                    connUpdate.Close();
-                }
-                catch (MySqlException ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
-            }
-
-
 
             Console.ReadKey();
 
-            //------------------------------------------------
-            // DELETE
-            //------------------------------------------------
 
-            while (true)
-            {
-                Console.Write("Melyik sort szeretnéd törölni? ");
-                int torlendo = int.Parse(Console.ReadLine());
-                if (torlendo == 0) break;
-                string parancsDelete = $"DELETE FROM kolcsonzok WHERE kolcsonzokID={torlendo}";
-
-                try
-                {
-                    MySqlConnection connDelete = new MySqlConnection(connectionString);
-                    connDelete.Open();
-                    MySqlCommand cmdDelete = new MySqlCommand(parancsDelete, connDelete);
-                    int siker = cmdDelete.ExecuteNonQuery();
-                    Console.WriteLine($"Státusz: {siker}");
-                    connDelete.Close();
-                }
-                catch (MySqlException ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
-            }   
-
-            Console.ReadKey();
+            Console.WriteLine("\nNyomj meg egy gombot a főmenübe való visszatéréshez");
+            Console.ReadKey(true);
         }
     }
+
+
 }

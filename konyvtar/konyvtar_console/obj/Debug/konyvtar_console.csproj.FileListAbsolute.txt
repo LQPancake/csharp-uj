@@ -76,3 +76,13 @@ C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\obj\Debug\konyvtar_console.
 C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\obj\Debug\konyvtar.98E5102A.Up2Date
 C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\obj\Debug\konyvtar_console.exe
 C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\obj\Debug\konyvtar_console.pdb
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\NStack.dll
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\System.CodeDom.dll
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\System.ValueTuple.dll
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\Terminal.Gui.dll
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\System.CodeDom.xml
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\System.ValueTuple.xml
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\Terminal.Gui.xml
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\fr-FR\Terminal.Gui.resources.dll
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\ja-JP\Terminal.Gui.resources.dll
+C:\munkak\Github\csharp uj\konyvtar\konyvtar_console\bin\Debug\pt-PT\Terminal.Gui.resources.dll
